@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>○○國民小學／中學 資優教育成果展示網</title>
+    
+    <!-- 引入 Google Fonts: Noto Sans TC (思源黑體) 與 Noto Serif TC (思源宋體，營造知性書卷氣息) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- 引入 FontAwesome 圖示庫，用於界面精緻圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- 引入 Tailwind CSS (CDN 版本，無需編譯即可直接於校網伺服器運行) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 自訂 Tailwind 主題色彩與字體設定 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                    },
+                    colors: {
+                        // 知性、溫暖、具探索感的校園色票
+                        campus: {
+                            navy: '#1B365D',      // 沉穩深藍 (主色：專業、理性)
+                            navyLight: '#2B4C7E', // 淺海軍藍 (互動懸停)
+                            forest: '#2D5A4C',    // 探索墨綠 (輔助色：自然、成長)
+                            amber: '#E59838',     // 溫暖琥珀黃 (強調色：創意、啟發)
+                            amberLight: '#FDF6EC',// 暖黃淡底
+                            cream: '#F9F8F4',     // 溫潤米白 (頁面主背景，減輕閱讀疲勞)
+                            stone: '#E8E6DF',     // 暖灰邊框線條
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- 補充微調樣式（如燈箱動畫與自訂捲軸） -->
+    <style>
+        body {
+            background-color: #F9F8F4;
+            color: #2C3E50;
+            overflow-x: hidden; /* 防止手機版橫向卷軸 */
+        }
+        
+        /* 卡片懸停微幅上浮與陰影加深效果 */
+        .hover-card {
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .hover-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 28px -6px rgba(27, 54, 93, 0.12), 0 8px 16px -8px rgba(27, 54, 93, 0.08);
+        }
+
+        /* 燈箱淡入動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .lightbox-animate {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-campus-amber selection:text-white flex flex-col min-h-screen">
+
+    <!-- =====================================================================
+         1. 頂部導覽列 (Navigation Bar) - 支援手機漢堡選單與平滑捲動
+         ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-campus-stone shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- 校徽與網站標題 -->
+                <a href="#" class="flex items-center space-x-3 group">
+                    <div class="w-11 h-11 rounded-xl bg-campus-navy text-white flex items-center justify-center shadow-md group-hover:bg-campus-forest transition-colors">
+                        <i class="fa-solid fa-compass text-xl text-campus-amber"></i>
+                    </div>
+                    <div>
+                        <span class="block text-xs font-medium tracking-wider text-campus-forest">○○學校 輔導室特教組</span>
+                        <h1 class="text-lg sm:text-xl font-serif font-bold text-campus-navy tracking-tight">資優教育成果展示網</h1>
+                    </div>
+                </a>
+
+                <!-- 電腦版導覽連結 -->
+                <nav class="hidden md:flex space-x-8 items-center">
+                    <a href="#curriculum" class="text-slate-600 hover:text-campus-navy font-medium transition-colors py-2">理念與課程</a>
+                    <a href="#gallery" class="text-slate-600 hover:text-campus-navy font-medium transition-colors py-2">活動花絮牆</a>
+                    <a href="#portfolios" class="text-slate-600 hover:text-campus-navy font-medium transition-colors py-2">獨立研究成果</a>
+                    <a href="#footer-contact" class="px-4 py-2 rounded-full bg-campus-navy text-white text-sm font-medium hover:bg-campus-navyLight transition-colors shadow-sm">
+                        聯絡特教組
+                    </a>
+                </nav>
+
+                <!-- 手機版漢堡選單按鈕 -->
+                <button id="mobile-menu-btn" type="button" class="md:hidden p-3 rounded-lg text-campus-navy hover:bg-campus-cream focus:outline-none" aria-label="開啟主選單">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 手機版展開選單 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-campus-stone px-4 pt-2 pb-5 space-y-2 shadow-lg">
+            <a href="#curriculum" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-campus-cream hover:text-campus-navy">理念與課程架構</a>
+            <a href="#gallery" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-campus-cream hover:text-campus-navy">活動花絮照片牆</a>
+            <a href="#portfolios" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:bg-campus-cream hover:text-campus-navy">學生獨立研究成果</a>
+            <a href="#footer-contact" class="mobile-nav-link block px-4 py-3 rounded-xl text-base font-medium text-campus-navy bg-campus-amberLight">聯絡輔導室特教組</a>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+        <!-- =====================================================================
+             2. 主視覺區 (Hero Section) - 計畫標題、教育理念標語、代表性大圖
+             ===================================================================== -->
+        <section class="relative overflow-hidden bg-gradient-to-br from-campus-navy via-[#224270] to-campus-forest text-white py-16 sm:py-24 lg:py-28">
+            <!-- 背景幾何裝飾元素，增添探索感 -->
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-white/5 blur-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-campus-amber/10 blur-3xl pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                    <!-- 左側文字區 -->
+                    <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                        <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-campus-amber text-sm font-medium">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span>114學年度 資優資源班學習歷程與成果典藏</span>
+                        </div>
+                        
+                        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold leading-tight tracking-wide">
+                            點亮好奇心燈火，<br class="hidden sm:inline">
+                            <span class="text-campus-amber">探索無限可能的未來</span>
+                        </h2>
+                        
+                        <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                            我們相信每一位資優孩子都是獨特的探索者。透過「深度充實、自主探究、情意關懷與團隊領導」四大核心支柱，陪伴學生從生活現象出發，培養帶得走的思考力與解決真實問題的勇氣。
+                        </p>
+                        
+                        <div class="pt-2 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                            <a href="#portfolios" class="px-7 py-3.5 rounded-xl bg-campus-amber text-campus-navy font-bold text-base shadow-lg hover:bg-[#f0a548] transition-all flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-book-open"></i>
+                                <span>瀏覽學生獨立研究</span>
+                            </a>
+                            <a href="#gallery" class="px-7 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-white font-medium text-base backdrop-blur-sm transition-all flex items-center justify-center space-x-2">
+                                <i class="fa-regular fa-images"></i>
+                                <span>觀看課程活動花絮</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 右側代表性活動大圖 -->
+                    <div class="lg:col-span-6">
+                        <div class="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 group">
+                            <!-- 提示：未來可將 src 替換為學校真實大合照路徑，例如 ./images/hero-main.jpg -->
+                            <img 
+                                src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80" 
+                                onerror="this.src='https://placehold.co/1200x800/1B365D/E59838?text=資優教育師生專題探索實況'"
+                                alt="資優班師生共同進行科學專題討論與實驗" 
+                                class="w-full h-72 sm:h-96 lg:h-[420px] object-cover transform group-hover:scale-105 transition-transform duration-700"
+                            >
+                            <!-- 圖片底部資訊說明條 -->
+                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-5 sm:p-6 text-white">
+                                <p class="text-xs uppercase tracking-wider text-campus-amber font-semibold mb-1">年度亮點紀實</p>
+                                <p class="text-sm sm:text-base font-medium">跨領域科學探究與專題發表會——培養思辨與表達力</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             3. 教育理念與課程特色 (Curriculum & Philosophy) - 4張圖文卡片
+             ===================================================================== -->
+        <section id="curriculum" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-campus-forest font-bold tracking-wider text-sm uppercase">CURRICULUM FRAMEWORK</span>
+                <h2 class="mt-2 text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-campus-navy">資優教育核心理念與課程架構</h2>
+                <div class="w-16 h-1 bg-campus-amber mx-auto mt-4 rounded-full"></div>
+                <p class="mt-4 text-slate-600 text-base sm:text-lg leading-relaxed">
+                    依據學生身心特質與優勢能力，設計兼具廣度與深度的區分性課程，引導孩子在自主探索中建立自信與社會關懷。
+                </p>
+            </div>
+
+            <!-- 4 張課程特色卡片 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                <!-- 卡片 1：充實課程 -->
+                <div class="bg-white rounded-2xl p-7 border border-campus-stone shadow-sm hover-card flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-50 text-campus-navy flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-campus-navy mb-3">跨域充實課程</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed flex-grow">
+                        打破單一學科界線，融合數理邏輯、自然生態、人文思辨與程式設計，透過主題式探究拓展知識視野，激發高層次思考能力。
+                    </p>
+                    <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-medium text-campus-navy flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-campus-amber mr-2"></span>
+                        廣度探索 × 創意思考
+                    </div>
+                </div>
+
+                <!-- 卡片 2：獨立研究 -->
+                <div class="bg-white rounded-2xl p-7 border border-campus-stone shadow-sm hover-card flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-campus-forest flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-microscope"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-campus-navy mb-3">自主獨立研究</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed flex-grow">
+                        引導學生從生活觀察中發掘感興趣的議題，學習文獻探討、實驗設計、數據分析與海報撰寫，完整經歷小小學者的研究歷程。
+                    </p>
+                    <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-medium text-campus-forest flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-campus-forest mr-2"></span>
+                        問題解決 × 實證精神
+                    </div>
+                </div>
+
+                <!-- 卡片 3：情意發展 -->
+                <div class="bg-white rounded-2xl p-7 border border-campus-stone shadow-sm hover-card flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-campus-navy mb-3">全人情意發展</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed flex-grow">
+                        關注資優生的過度激動特質與完美主義壓力，透過團體動力、生涯典範學習與自我覺察活動，陪伴孩子接納自我並調適情緒。
+                    </p>
+                    <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-medium text-amber-700 flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-campus-amber mr-2"></span>
+                        自我接納 × 抗逆韌性
+                    </div>
+                </div>
+
+                <!-- 卡片 4：領導才能 -->
+                <div class="bg-white rounded-2xl p-7 border border-campus-stone shadow-sm hover-card flex flex-col">
+                    <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-800 flex items-center justify-center text-2xl mb-5">
+                        <i class="fa-solid fa-people-arrows"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-campus-navy mb-3">團隊領導才能</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed flex-grow">
+                        透過營隊策劃、社區服務學習與專題小組協作，培養傾聽溝通、衝突協調與專案管理能力，學習成為能服務他人的僕人式領袖。
+                    </p>
+                    <div class="mt-5 pt-4 border-t border-slate-100 text-xs font-medium text-indigo-800 flex items-center">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600 mr-2"></span>
+                        溝通協作 × 社會關懷
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             4. 活動花絮照片牆 (Photo Gallery) - 支援分類篩選與 Lightbox 放大燈箱
+             ===================================================================== -->
+        <section id="gallery" class="py-16 sm:py-24 bg-white border-y border-campus-stone">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+                    <div>
+                        <span class="text-campus-forest font-bold tracking-wider text-sm uppercase">ACTIVITY GALLERY</span>
+                        <h2 class="mt-2 text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-campus-navy">學習探索與活動花絮</h2>
+                        <p class="mt-2 text-slate-600 text-sm sm:text-base">點擊照片可放大檢視高畫質影像與完整活動紀實。</p>
+                    </div>
+
+                    <!-- 分類篩選按鈕列 (按鈕由 JS 自動根據資料產生或綁定) -->
+                    <div id="gallery-filters" class="flex flex-wrap gap-2">
+                        <button data-filter="全部" class="filter-btn active px-4 py-2 rounded-full text-sm font-medium transition-all bg-campus-navy text-white shadow-sm">
+                            全部活動
+                        </button>
+                        <button data-filter="友善校園獎" class="filter-btn px-4 py-2 rounded-full text-sm font-medium transition-all bg-campus-cream text-slate-700 hover:bg-campus-stone">
+                            友善校園獎
+                        </button>
+                        <button data-filter="專題發表" class="filter-btn px-4 py-2 rounded-full text-sm font-medium transition-all bg-campus-cream text-slate-700 hover:bg-campus-stone">
+                            專題發表
+                        </button>
+                        <button data-filter="校外參訪" class="filter-btn px-4 py-2 rounded-full text-sm font-medium transition-all bg-campus-cream text-slate-700 hover:bg-campus-stone">
+                            校外參訪
+                        </button>
+                        <button data-filter="科學營隊" class="filter-btn px-4 py-2 rounded-full text-sm font-medium transition-all bg-campus-cream text-slate-700 hover:bg-campus-stone">
+                            科學營隊
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 照片牆網格容器 (由下方 JavaScript 的 activitiesData 自動渲染填入) -->
+                <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                    <!-- JavaScript 動態產生內容區 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             5. 學生學習成果區 (Student Portfolios) - 獨立研究海報與專題報告
+             ===================================================================== -->
+        <section id="portfolios" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="text-campus-forest font-bold tracking-wider text-sm uppercase">STUDENT PORTFOLIOS</span>
+                <h2 class="mt-2 text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-campus-navy">學生獨立研究與專題成果</h2>
+                <div class="w-16 h-1 bg-campus-amber mx-auto mt-4 rounded-full"></div>
+                <p class="mt-4 text-slate-600 text-base sm:text-lg">
+                    歷經一學期的觀察、假設、實驗與修正，孩子們將好奇心轉化為嚴謹的學術海報與實作作品。
+                </p>
+            </div>
+
+            <!-- 作品成果網格容器 (由下方 JavaScript 的 projectsData 自動渲染填入) -->
+            <div id="portfolios-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- JavaScript 動態產生內容區 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- =====================================================================
+         6. 頁尾 (Footer) - 學校輔導室/特教組聯絡資訊與版權宣告
+         ===================================================================== -->
+    <footer id="footer-contact" class="bg-campus-navy text-slate-300 border-t-4 border-campus-amber">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12">
+                <!-- 學校單位簡介 -->
+                <div class="md:col-span-5 space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center text-campus-amber">
+                            <i class="fa-solid fa-graduation-cap text-xl"></i>
+                        </div>
+                        <h3 class="text-xl font-serif font-bold text-white">○○學校 資優教育資源班</h3>
+                    </div>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        致力於發掘並培育具優異潛能之學子，提供適性化、多元化的充實課程與輔導支持，成就每一個孩子的獨特天賦。
+                    </p>
+                </div>
+
+                <!-- 聯絡資訊 -->
+                <div class="md:col-span-4 space-y-3 text-sm">
+                    <h4 class="text-white font-bold text-base tracking-wider mb-3">聯絡輔導室特教組</h4>
+                    <p class="flex items-start space-x-3">
+                        <i class="fa-solid fa-location-dot text-campus-amber mt-1"></i>
+                        <span>地址：○○市○○區○○路○段○號（行政大樓二樓 輔導室）</span>
+                    </p>
+                    <p class="flex items-center space-x-3">
+                        <i class="fa-solid fa-phone text-campus-amber"></i>
+                        <span>電話：(02) 2345-6789 分機 410（特教組長）／ 412（資優班辦公室）</span>
+                    </p>
+                    <p class="flex items-center space-x-3">
+                        <i class="fa-solid fa-envelope text-campus-amber"></i>
+                        <span>信箱：gifted@school.edu.tw</span>
+                    </p>
+                </div>
+
+                <!-- 快速導覽 -->
+                <div class="md:col-span-3 space-y-3 text-sm">
+                    <h4 class="text-white font-bold text-base tracking-wider mb-3">快速連結</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="hover:text-campus-amber transition-colors">回學校官方網站首頁</a></li>
+                        <li><a href="#curriculum" class="hover:text-campus-amber transition-colors">資優課程架構說明</a></li>
+                        <li><a href="#gallery" class="hover:text-campus-amber transition-colors">課程活動花絮照片牆</a></li>
+                        <li><a href="#portfolios" class="hover:text-campus-amber transition-colors">歷屆獨立研究海報庫</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-10 pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-400 gap-4">
+                <p>&copy; 2026 ○○學校 輔導室特教組 版權所有 All Rights Reserved.</p>
+                <p>建議使用 Chrome、Edge、Safari 或手機瀏覽器瀏覽以獲得最佳體驗</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         7. 燈箱檢視視窗 (Lightbox Modal) - 預設隱藏，點擊照片後開啟
+         ===================================================================== -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+        <!-- 關閉按鈕 -->
+        <button id="lightbox-close" type="button" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-xl transition-colors focus:outline-none" aria-label="關閉檢視">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <!-- 燈箱內容卡片 -->
+        <div class="bg-white rounded-2xl max-w-4xl w-full overflow-hidden shadow-2xl lightbox-animate flex flex-col max-h-[90vh]">
+            <!-- 大圖顯示區 -->
+            <div class="bg-slate-900 flex items-center justify-center overflow-hidden max-h-[60vh]">
+                <img id="lightbox-img" src="" alt="" class="max-h-[60vh] w-auto object-contain">
+            </div>
+            <!-- 說明文字區 -->
+            <div class="p-6 sm:p-8 bg-white overflow-y-auto">
+                <div class="flex flex-wrap items-center gap-3 mb-2">
+                    <span id="lightbox-category" class="px-3 py-1 rounded-full text-xs font-bold bg-campus-amberLight text-campus-navy border border-campus-amber/30"></span>
+                    <span id="lightbox-date" class="text-xs text-slate-500 font-medium"></span>
+                </div>
+                <h3 id="lightbox-title" class="text-xl sm:text-2xl font-serif font-bold text-campus-navy mb-2"></h3>
+                <p id="lightbox-desc" class="text-slate-600 text-sm sm:text-base leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         8. 系統核心資料與自動化渲染腳本 (JavaScript)
+         【師長維護指南】：
+         未來您只需修改下方 `activitiesData` 與 `projectsData` 兩個陣列，
+         存檔後重新整理網頁，畫面就會自動更新，完全不需要修改上方的 HTML！
+         ===================================================================== -->
+    <script>
+        /**
+         * ===================================================================
+         * 【維護區 1】活動花絮照片牆資料 (activitiesData)
+         * ===================================================================
+         * 新增方式：
+         * 1. 複製下方 { ... }, 的整個區塊，貼在陣列中（注意逗號分隔）。
+         * 2. 將 image 欄位改為您上傳至資料夾的圖片路徑，例如： "./images/award_01.jpg"
+         * 3. category (分類) 請填寫："友善校園獎"、"專題發表"、"校外參訪" 或 "科學營隊"。
+         */
+        const activitiesData = [
+            {
+                id: "act-award-1",
+                title: "榮獲教育部「友善校園獎」公開授獎典禮",
+                category: "友善校園獎",
+                date: "2026.11.15",
+                // 【請將 D:\16訪視評鑑資料\友善校園獎\頒獎照片 內的照片複製到網頁同層的 images/友善校園獎/ 資料夾中，並修改下方檔名】
+                image: "./images/友善校園獎/頒獎照片1.jpg",
+                description: "本校長期深耕特殊教育與資優情意輔導，營造尊重差異、溫暖接納的學習環境，榮獲「友善校園獎」殊榮，由校長與輔導團隊代表受獎。"
+            },
+            {
+                id: "act-award-2",
+                title: "友善校園獎評鑑訪視與師生團隊合影",
+                category: "友善校園獎",
+                date: "2026.11.15",
+                // 【請依實際照片檔名修改，例如 頒獎照片2.jpg 或 IMG_002.jpg】
+                image: "./images/友善校園獎/頒獎照片2.jpg",
+                description: "訪視委員高度肯定本校資優教育融入生命教育與社會關懷的課程設計，讓每位孩子都能在友善支持的氛圍中發揮潛能。"
+            },
+            {
+                id: "act-1",
+                title: "114學年度上學期 資優班獨立研究公開發表會",
+                category: "專題發表",
+                date: "2026.01.15",
+                // 提示：未來可替換為相對路徑，如 "./images/activity_01.jpg"
+                image: "https://images.unsplash.com/photo-1544531586-fde5298cdd40?auto=format&fit=crop&w=900&q=80",
+                description: "六年級資優班學生站上講台，向師長、家長與學弟妹展現歷時半年完成的科學與人文研究海報，並接受現場提問與專家教授講評。"
+            },
+            {
+                id: "act-2",
+                title: "國家太空中心與科學園區深度探索參訪",
+                category: "校外參訪",
+                date: "2025.11.20",
+                image: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80",
+                description: "實地走訪衛星整測廠房與無塵室觀摩區，透過工程師導覽認識台灣福爾摩沙衛星研發歷程，激發孩子對航太科技的濃厚興趣。"
+            },
+            {
+                id: "act-3",
+                title: "假日創客與程式設計黑客松科學營",
+                category: "科學營隊",
+                date: "2025.10.18",
+                image: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80",
+                description: "分組挑戰「智慧校園節能裝置」設計，學生運用 Micro:bit 感測器與雷射切割機，在六小時內完成從構思、組裝到程式除錯的原型作品。"
+            },
+            {
+                id: "act-4",
+                title: "濕地生態水質檢測與環境永續踏查",
+                category: "校外參訪",
+                date: "2025.09.27",
+                image: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=900&q=80",
+                description: "帶著攜帶式水質檢測箱走入河口濕地，採集水樣分析溶氧量與酸鹼值，並記錄招潮蟹與水鳥棲地分布，培養環境公民素養。"
+            },
+            {
+                id: "act-5",
+                title: "校際資優生創意解題與思辨交流賽",
+                category: "專題發表",
+                date: "2025.12.06",
+                image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",
+                description: "與鄰近三校資優班進行跨校團隊合作挑戰，針對「未來城市交通減碳」提出創新企劃簡報，展現卓越的邏輯統整與口語表達力。"
+            },
+            {
+                id: "act-6",
+                title: "天文觀星與望遠鏡光學原理夜宿營",
+                category: "科學營隊",
+                date: "2025.08.22",
+                image: "https://images.unsplash.com/photo-1465101162946-4377e57745c3?auto=format&fit=crop&w=900&q=80",
+                description: "親手組裝折射式天文望遠鏡，學習星圖判讀並於無光害營地觀測土星環與夏季大三角，在浩瀚星空下體會宇宙的奧秘。"
+            }
+        ];
+
+        /**
+         * ===================================================================
+         * 【維護區 2】學生學習成果作品集資料 (projectsData)
+         * ===================================================================
+         * 新增方式：
+         * 1. 複製下方 { ... }, 的整個區塊，貼在陣列中。
+         * 2. coverImage：海報縮圖或作品照片路徑（如 "./images/posters/poster_01.jpg"）。
+         * 3. pdfUrl：完整研究海報或報告 PDF 的連結路徑（如 "./files/poster_01.pdf"）。
+         *    若暫時沒有 PDF 檔案，可填寫 "#"，系統會自動提示「檔案建置中」。
+         */
+        const projectsData = [
+            {
+                id: "proj-1",
+                title: "「聲」歷其境——不同材質隔音箱對高頻噪音衰減效益之探討",
+                studentInfo: "六年級數理組｜王○○、林○○",
+                advisor: "指導老師：陳○○ 老師",
+                coverImage: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80",
+                summary: "針對校園鄰近馬路的交通噪音問題，利用回收瓦楞紙、蜂巢板與海綿設計多層次吸音結構，透過分貝計測量不同頻率聲波的衰減幅度，找出最具環保與經濟效益的教室隔音改良方案。",
+                pdfUrl: "./files/sample_poster_1.pdf" // 未來請放上真實 PDF 路徑
+            },
+            {
+                id: "proj-2",
+                title: "AI 影像辨識輔助校園落葉堆肥分類之智慧系統開發",
+                studentInfo: "六年級資訊與工程組｜張○○",
+                advisor: "指導老師：李○○ 老師",
+                coverImage: "https://images.unsplash.com/photo-1555949963-aa79dcee981c?auto=format&fit=crop&w=900&q=80",
+                summary: "觀察到校園落葉堆肥常混入塑膠垃圾導致腐熟失敗，學生自行拍攝千張校園落葉與垃圾照片訓練機器學習模型，結合樹莓派與伺服馬達打造自動分揀原型機，辨識準確率達 91%。",
+                pdfUrl: "./files/sample_poster_2.pdf"
+            },
+            {
+                id: "proj-3",
+                title: "百年老街的記憶拼圖——社區歷史建築保存與數位走讀地圖",
+                studentInfo: "五年級人文社會組｜黃○○、周○○",
+                advisor: "指導老師：吳○○ 老師",
+                coverImage: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=900&q=80",
+                summary: "透過口述歷史訪談在地耆老與老照片比對，記錄學校周邊五棟具代表性的紅磚街屋故事，並運用互動式地圖工具製作適合國小學童的「社區文史尋寶導覽手冊」。",
+                pdfUrl: "./files/sample_poster_3.pdf"
+            }
+        ];
+
+        /* ===================================================================
+           以下為網頁自動化渲染與互動控制邏輯（一般維護無需更動）
+           =================================================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            const galleryGrid = document.getElementById('gallery-grid');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const portfoliosGrid = document.getElementById('portfolios-grid');
+
+            // 燈箱相關 DOM 元素
+            const lightboxModal = document.getElementById('lightbox-modal');
+            const lightboxClose = document.getElementById('lightbox-close');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxCategory = document.getElementById('lightbox-category');
+            const lightboxDate = document.getElementById('lightbox-date');
+            const lightboxTitle = document.getElementById('lightbox-title');
+            const lightboxDesc = document.getElementById('lightbox-desc');
+
+            // 1. 渲染活動花絮照片牆函式
+            function renderGallery(filterCategory = '全部') {
+                galleryGrid.innerHTML = ''; // 清空現有內容
+
+                const filteredItems = filterCategory === '全部'
+                    ? activitiesData
+                    : activitiesData.filter(item => item.category === filterCategory);
+
+                if (filteredItems.length === 0) {
+                    galleryGrid.innerHTML = `
+                        <div class="col-span-full text-center py-12 text-slate-500">
+                            <i class="fa-regular fa-folder-open text-4xl mb-3 text-slate-300"></i>
+                            <p>此分類目前尚無活動照片資料。</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                filteredItems.forEach(item => {
+                    const card = document.createElement('article');
+                    card.className = 'bg-campus-cream rounded-2xl overflow-hidden border border-campus-stone shadow-sm hover-card cursor-pointer group flex flex-col';
+                    
+                    card.innerHTML = `
+                        <div class="relative h-56 sm:h-60 overflow-hidden bg-slate-200">
+                            <img 
+                                src="${item.image}" 
+                                onerror="this.src='https://placehold.co/800x600/2D5A4C/FFFFFF?text=${encodeURIComponent(item.category)}'"
+                                alt="${item.title}" 
+                                class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-500"
+                                loading="lazy"
+                            >
+                            <!-- 右上角分類標籤 -->
+                            <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold bg-campus-navy/90 text-white backdrop-blur-sm shadow">
+                                ${item.category}
+                            </span>
+                            <!-- 懸停放大提示圖示 -->
+                            <div class="absolute inset-0 bg-campus-navy/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="w-12 h-12 rounded-full bg-white text-campus-navy flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+                                    <i class="fa-solid fa-magnifying-glass-plus text-lg"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="p-5 sm:p-6 flex-grow flex flex-col">
+                            <div class="text-xs text-campus-forest font-semibold mb-1.5 flex items-center">
+                                <i class="fa-regular fa-calendar mr-1.5"></i>${item.date}
+                            </div>
+                            <h3 class="text-lg font-bold text-campus-navy group-hover:text-campus-forest transition-colors line-clamp-2 mb-2">
+                                ${item.title}
+                            </h3>
+                            <p class="text-slate-600 text-sm line-clamp-2 leading-relaxed">
+                                ${item.description}
+                            </p>
+                        </div>
+                    `;
+
+                    // 點擊卡片開啟 Lightbox 燈箱
+                    card.addEventListener('click', () => openLightbox(item));
+                    galleryGrid.appendChild(card);
+                });
+            }
+
+            // 2. 綁定分類篩選按鈕事件
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // 更新按鈕視覺狀態
+                    filterButtons.forEach(b => {
+                        b.classList.remove('bg-campus-navy', 'text-white', 'shadow-sm');
+                        b.classList.add('bg-campus-cream', 'text-slate-700');
+                    });
+                    btn.classList.remove('bg-campus-cream', 'text-slate-700');
+                    btn.classList.add('bg-campus-navy', 'text-white', 'shadow-sm');
+
+                    // 重新渲染對應分類
+                    const selectedCategory = btn.getAttribute('data-filter');
+                    renderGallery(selectedCategory);
+                });
+            });
+
+            // 3. 燈箱開啟與關閉邏輯
+            function openLightbox(item) {
+                lightboxImg.src = item.image;
+                lightboxImg.onerror = function() {
+                    this.src = `https://placehold.co/1000x700/1B365D/FFFFFF?text=${encodeURIComponent(item.title)}`;
+                };
+                lightboxImg.alt = item.title;
+                lightboxCategory.textContent = item.category;
+                lightboxDate.textContent = item.date;
+                lightboxTitle.textContent = item.title;
+                lightboxDesc.textContent = item.description;
+
+                lightboxModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // 鎖定背景捲動
+            }
+
+            function closeLightbox() {
+                lightboxModal.classList.add('hidden');
+                document.body.style.overflow = ''; // 恢復背景捲動
+            }
+
+            lightboxClose.addEventListener('click', closeLightbox);
+            lightboxModal.addEventListener('click', (e) => {
+                if (e.target === lightboxModal) closeLightbox();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !lightboxModal.classList.contains('hidden')) {
+                    closeLightbox();
+                }
+            });
+
+            // 4. 渲染學生學習成果區函式
+            function renderPortfolios() {
+                portfoliosGrid.innerHTML = '';
+
+                projectsData.forEach(project => {
+                    const card = document.createElement('article');
+                    card.className = 'bg-white rounded-2xl overflow-hidden border border-campus-stone shadow-sm hover-card flex flex-col';
+
+                    card.innerHTML = `
+                        <!-- 作品封面/海報縮圖 -->
+                        <div class="relative h-56 overflow-hidden bg-slate-100 border-b border-campus-stone">
+                            <img 
+                                src="${project.coverImage}" 
+                                onerror="this.src='https://placehold.co/800x600/1B365D/E59838?text=獨立研究海報縮圖'"
+                                alt="${project.title}" 
+                                class="w-full h-full object-cover"
+                                loading="lazy"
+                            >
+                            <div class="absolute bottom-3 left-3 px-3 py-1 rounded-lg bg-white/95 backdrop-blur-sm text-xs font-bold text-campus-navy shadow-sm">
+                                <i class="fa-solid fa-user-graduate text-campus-amber mr-1.5"></i>${project.studentInfo}
+                            </div>
+                        </div>
+
+                        <!-- 作品資訊與摘要 -->
+                        <div class="p-6 sm:p-7 flex-grow flex flex-col">
+                            <div class="text-xs text-slate-500 font-medium mb-2">${project.advisor}</div>
+                            <h3 class="text-lg sm:text-xl font-serif font-bold text-campus-navy leading-snug mb-3">
+                                ${project.title}
+                            </h3>
+                            <p class="text-slate-600 text-sm leading-relaxed flex-grow mb-6">
+                                ${project.summary}
+                            </p>
+
+                            <!-- 查看完整成果 / 下載 PDF 按鈕 -->
+                            <div class="pt-4 border-t border-slate-100">
+                                <a 
+                                    href="${project.pdfUrl}" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    class="portfolio-link w-full py-3 px-4 rounded-xl bg-campus-cream hover:bg-campus-navy text-campus-navy hover:text-white border border-campus-stone hover:border-campus-navy font-bold text-sm transition-all flex items-center justify-center space-x-2 group"
+                                >
+                                    <i class="fa-regular fa-file-pdf text-base text-red-600 group-hover:text-campus-amber transition-colors"></i>
+                                    <span>查看完整成果 / 下載 PDF</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70"></i>
+                                </a>
+                            </div>
+                        </div>
+                    `;
+
+                    // 若連結為 "#" 尚未設定檔案，提供友善提示（不使用 alert）
+                    const linkBtn = card.querySelector('.portfolio-link');
+                    linkBtn.addEventListener('click', (e) => {
+                        if (project.pdfUrl === '#' || !project.pdfUrl) {
+                            e.preventDefault();
+                            showToast('此作品的完整 PDF 檔案正在彙整上傳中，敬請期待！');
+                        }
+                    });
+
+                    portfoliosGrid.appendChild(card);
+                });
+            }
+
+            // 5. 手機版漢堡選單切換
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            mobileNavLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // 6. 友善訊息提示條 (取代 alert)
+            function showToast(message) {
+                const toast = document.createElement('div');
+                toast.className = 'fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 bg-campus-navy text-white px-6 py-3.5 rounded-full shadow-2xl border border-campus-amber/40 text-sm font-medium flex items-center space-x-2 lightbox-animate';
+                toast.innerHTML = `<i class="fa-solid fa-circle-info text-campus-amber"></i><span>${message}</span>`;
+                document.body.appendChild(toast);
+                setTimeout(() => {
+                    toast.remove();
+                }, 3200);
+            }
+
+            // 頁面載入完成後執行初次渲染
+            renderGallery('全部');
+            renderPortfolios();
+        });
+    </script>
+</body>
+</html>
